@@ -1,0 +1,1 @@
+function e(){return document.documentElement.lang||`en`}export{e as t};

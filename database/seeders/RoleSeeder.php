@@ -1,0 +1,120 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\UserRole;
+use App\Models\Permission;
+use App\Models\Role;
+use Illuminate\Database\Seeder;
+use Spatie\Permission\PermissionRegistrar;
+
+class RoleSeeder extends Seeder
+{
+    /**
+     * Seed the system roles and their permissions.
+     */
+    public function run(): void
+    {
+        $guard = config('auth.defaults.guard');
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $superAdmin = Role::firstOrCreate(
+            ['name' => UserRole::SUPER_ADMIN->value, 'guard_name' => $guard],
+            ['is_system' => true],
+        );
+        $superAdmin->syncPermissions(Permission::all());
+
+        $admin = Role::firstOrCreate(
+            ['name' => UserRole::ADMIN->value, 'guard_name' => $guard],
+            ['is_system' => true],
+        );
+        $admin->syncPermissions(
+            Permission::query()
+                ->whereNotIn('name', [
+                    'role.update',
+                    'role.delete',
+                    'settings.update',
+                    'audit.manage',
+                ])
+                ->get(),
+        );
+        $doctor = Role::firstOrCreate(
+            ['name' => UserRole::DOCTOR->value, 'guard_name' => $guard],
+            ['is_system' => true],
+        );
+        $doctor->syncPermissions(
+            Permission::query()
+                ->whereIn('name', [
+                    'appointment.update',
+                    'consultation.view.all',
+                    'consultation.create',
+                    'consultation.update',
+                    'prescription.view.all',
+                    'prescription.create',
+                    'prescription.update',
+                ])
+                ->get(),
+        );
+
+        $patient = Role::firstOrCreate(
+            ['name' => UserRole::PATIENT->value, 'guard_name' => $guard],
+            ['is_system' => true],
+        );
+        $patient->syncPermissions(
+            Permission::query()
+                ->whereIn('name', [
+                    'patient.view',
+                    'appointment.view',
+                    'consultation.view',
+                    'prescription.view',
+                    'patient-report.view',
+                    'bill.view',
+                    'feedback.view',
+                    'feedback.create',
+                    'doctor-review.view',
+                    'doctor-review.create',
+                    'complaint.view',
+                    'complaint.create',
+                ])
+                ->get(),
+        );
+
+        $member = Role::firstOrCreate(
+            ['name' => UserRole::MEMBER->value, 'guard_name' => $guard],
+            ['is_system' => true],
+        );
+        $member->syncPermissions(
+            Permission::query()
+                ->whereIn('name', [
+                    'export.create',
+                    'data-processing.view',
+                    'user.export',
+                    'user.import',
+                    'file.view',
+                    'file.create',
+                    'patient.view',
+                    'appointment.view',
+                    'prescription.view',
+                    'medication-schedule.view',
+                    'patient-report.view',
+                    'follow-up.view',
+                    'bill.view',
+                    'payment.view',
+                    'reminder-preference.view',
+                    'reminder-preference.update',
+                    'reminder.view',
+                    'qr-code.view',
+                    'feedback.view',
+                    'feedback.create',
+                    'doctor-review.view',
+                    'doctor-review.create',
+                    'complaint.view',
+                    'complaint.create',
+                ])
+                ->get(),
+        );
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

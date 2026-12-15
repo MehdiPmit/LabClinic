@@ -1,0 +1,1 @@
+import{d as e,h as t,r as n}from"./use-translation-BZX7Zjns.js";var r=e();function i({className:e=``,children:i,...a}){return(0,r.jsx)(t,{className:n(`text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!`,e),...a,children:i})}export{i as t};

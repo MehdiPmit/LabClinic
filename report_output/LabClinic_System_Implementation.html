@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LabClinic — Chapter 5: System Implementation</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 16mm 15mm 16mm 15mm;
+      @top-left {
+        content: "LabClinic — Clinic & Diagnostic Management System";
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+      @top-right {
+        content: "Chapter 5: System Implementation";
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        font-size: 8.5pt;
+        color: #475569;
+      }
+    }
+
+    @page :first {
+      @top-left { content: none; }
+      @top-right { content: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 10pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Chapter Cover & List of Figures */
+    .chapter-header {
+      border-bottom: 2.5px solid #2563eb;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-kicker {
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #2563eb;
+      margin: 0 0 4px 0;
+    }
+
+    h1 {
+      font-size: 22pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .chapter-intro {
+      font-size: 9.8pt;
+      color: #334155;
+      text-align: justify;
+      margin: 0 0 18px 0;
+    }
+
+    .lof-title-heading {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 12px 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    table.lof-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.4pt;
+      margin-bottom: 10px;
+    }
+
+    table.lof-table th {
+      text-align: left;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    table.lof-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    table.lof-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .lof-num {
+      width: 82px;
+      font-weight: 700;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .lof-title {
+      color: #0f172a;
+    }
+
+    .lof-route {
+      width: 145px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .lof-route code {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 7.6pt;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    /* Section Headings */
+    .impl-section {
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin: 10px 0 10px 0;
+      padding: 5px 10px;
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      border-radius: 0 4px 4px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    /* Figure Card — never splits across pages */
+    .fig-card {
+      margin: 0 0 14px 0;
+      padding: 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .img-frame {
+      width: 100%;
+      max-width: 158mm;
+      margin: 0 auto 7px auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .img-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    figcaption {
+      text-align: center;
+      font-size: 9.8pt;
+      font-weight: 600;
+      color: #0f172a;
+      margin: 0 0 5px 0;
+    }
+
+    .fig-label {
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .fig-desc {
+      margin: 0 auto;
+      max-width: 168mm;
+      font-size: 9.2pt;
+      color: #334155;
+      text-align: justify;
+      line-height: 1.48;
+    }
+  </style>
+</head>
+<body>
+  <div class="chapter-header">
+    <p class="chapter-kicker">Chapter 5 &bull; Post-Testing System Walkthrough</p>
+    <h1>System Implementation</h1>
+  </div>
+
+  <p class="chapter-intro">
+    Following the completion of system verification and automated testing (Unit and Feature Test Suites), this chapter presents the implemented graphical user interfaces of the <strong>LabClinic</strong> Diagnostic &amp; Medical Center Management System. Built on a strict <strong>Laravel 13 Service–Repository</strong> backend paired with an <strong>Inertia.js v3 + React 19 + TypeScript</strong> frontend, every module enforces Role-Based Access Control (RBAC), dual-layer validation, and full audit traceability. The figures below illustrate the live implemented screens across authentication, clinical operations, inpatient ward admissions, point-of-sale billing, automated reminders, QR verification, AI assistance, and system administration.
+  </p>
+
+  <div class="lof-title-heading">List of Figures (System Implementation)</div>
+  <table class="lof-table">
+    <thead>
+      <tr>
+        <th>Figure No.</th>
+        <th>Title</th>
+        <th style="text-align:right;">Application Route</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td class="lof-num">Figure 5.1</td>
+        <td class="lof-title">Login and Authentication Interface</td>
+        <td class="lof-route"><code>/login</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.2</td>
+        <td class="lof-title">Role-Based Clinical and Executive Dashboard</td>
+        <td class="lof-route"><code>/dashboard</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.3</td>
+        <td class="lof-title">Patient Registry and Management Interface</td>
+        <td class="lof-route"><code>/patients</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.4</td>
+        <td class="lof-title">Duplicate Patient Match Review Queue</td>
+        <td class="lof-route"><code>/patient-match-reviews</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.5</td>
+        <td class="lof-title">Medical Departments Directory</td>
+        <td class="lof-route"><code>/departments</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.6</td>
+        <td class="lof-title">Doctor Profiles, Specialties, and Consultation Fees</td>
+        <td class="lof-route"><code>/doctors</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.7</td>
+        <td class="lof-title">Doctor Weekly Schedules, Leaves, and Time-Slot Generator</td>
+        <td class="lof-route"><code>/doctor-slots</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.8</td>
+        <td class="lof-title">Appointments and Walk-In Serial Booking Desk</td>
+        <td class="lof-route"><code>/appointments</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.9</td>
+        <td class="lof-title">Clinical Consultations and Doctor Room Workflow</td>
+        <td class="lof-route"><code>/consultations</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.10</td>
+        <td class="lof-title">Medicine Catalog and Unit/Pack Pricing</td>
+        <td class="lof-route"><code>/medicines</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.11</td>
+        <td class="lof-title">Digital Prescriptions and Branded A4 PDF Issuance</td>
+        <td class="lof-route"><code>/prescriptions</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.12</td>
+        <td class="lof-title">Patient Diagnostic and Laboratory Reports</td>
+        <td class="lof-route"><code>/patient-reports</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.13</td>
+        <td class="lof-title">Inpatient Rooms, Beds, and Ward Inventory</td>
+        <td class="lof-route"><code>/rooms</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.14</td>
+        <td class="lof-title">Inpatient Room Bookings and Admission Tracking</td>
+        <td class="lof-route"><code>/room-bookings</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.15</td>
+        <td class="lof-title">Billing Point-of-Sale (POS) and Invoice Management</td>
+        <td class="lof-route"><code>/bills</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.16</td>
+        <td class="lof-title">Payments, Refunds, and Financial Transaction Ledger</td>
+        <td class="lof-route"><code>/payments</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.17</td>
+        <td class="lof-title">Automated Patient Reminders and SMS Dispatch Console</td>
+        <td class="lof-route"><code>/reminders</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.18</td>
+        <td class="lof-title">Cryptographic QR Code Issuance and Revocation Console</td>
+        <td class="lof-route"><code>/qr-codes</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.19</td>
+        <td class="lof-title">Dual-Mode Clinic System and Patient AI Assistant</td>
+        <td class="lof-route"><code>/patient-assistant</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.20</td>
+        <td class="lof-title">Patient Feedback, Doctor Reviews, and Service Quality Tracking</td>
+        <td class="lof-route"><code>/feedback</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.21</td>
+        <td class="lof-title">Role-Based Access Control (RBAC) and Permission Matrix</td>
+        <td class="lof-route"><code>/roles</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.22</td>
+        <td class="lof-title">System Audit Trail and Correlated Activity Logs</td>
+        <td class="lof-route"><code>/audit-logs</code></td>
+      </tr>
+
+      <tr>
+        <td class="lof-num">Figure 5.23</td>
+        <td class="lof-title">Clinic Profile and System Administration Settings</td>
+        <td class="lof-route"><code>/admin/settings/clinic</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  
+    <section class="impl-section">
+      <h2>5.1 Authentication and Executive Overview</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_01_login.png" alt="Figure 5.1: Login and Authentication Interface" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.1:</span> Login and Authentication Interface
+        </figcaption>
+        <p class="fig-desc">This interface provides secure entry into LabClinic using Laravel Fortify authentication. Users sign in with their registered email and password, while supporting password recovery, Remember Me sessions, multi-language selection, Two-Factor Authentication (2FA), and WebAuthn Passkeys.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_02_dashboard.png" alt="Figure 5.2: Role-Based Clinical and Executive Dashboard" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.2:</span> Role-Based Clinical and Executive Dashboard
+        </figcaption>
+        <p class="fig-desc">The main dashboard renders permission-aware operational KPIs including total registered patients, active appointment queue, available doctors across departments, occupied rooms, net revenue collections, and pending follow-ups. Interactive charts summarize 7-day visit activity and real-time appointment status distribution.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.2 Patient Registry and Duplicate Match Review</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_03_patients.png" alt="Figure 5.3: Patient Registry and Management Interface" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.3:</span> Patient Registry and Management Interface
+        </figcaption>
+        <p class="fig-desc">Reception and clinical staff manage all patient demographic records, unique patient codes (PAT-IDs), blood groups, phone contacts, and linked portal accounts from this module. Built-in search, filtering, and quick row actions connect each patient record to appointments, consultations, and billing.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_04_match_reviews.png" alt="Figure 5.4: Duplicate Patient Match Review Queue" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.4:</span> Duplicate Patient Match Review Queue
+        </figcaption>
+        <p class="fig-desc">To preserve medical record integrity, this screen flags candidate duplicate patient registrations for side-by-side staff comparison. Authorized personnel record audited merge or reject decisions so clinical histories remain consolidated under a single patient profile.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.3 Departments, Doctors, and Slot Scheduling</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_05_departments.png" alt="Figure 5.5: Medical Departments Directory" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.5:</span> Medical Departments Directory
+        </figcaption>
+        <p class="fig-desc">Administrators configure and organize clinical specialties (such as Cardiology, General Medicine, Orthopedics, and Diagnostics) from the Departments directory. Active department statuses directly drive doctor assignment, appointment filtering, and clinic reporting.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_06_doctors.png" alt="Figure 5.6: Doctor Profiles, Specialties, and Consultation Fees" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.6:</span> Doctor Profiles, Specialties, and Consultation Fees
+        </figcaption>
+        <p class="fig-desc">This view manages doctor accounts linked to their respective departments, professional qualifications, availability statuses, and standard consultation visit fees. These records populate the reception serial desk, billing fees, and the AI clinic assistant knowledge context.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_07_doctor_slots.png" alt="Figure 5.7: Doctor Weekly Schedules, Leaves, and Time-Slot Generator" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.7:</span> Doctor Weekly Schedules, Leaves, and Time-Slot Generator
+        </figcaption>
+        <p class="fig-desc">Staff define recurring weekly clinic timetables, record approved doctor leave periods, and bulk-generate bookable appointment time slots. The slot engine automatically prevents double-booking and respects doctor leave dates.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.4 Appointments, Clinical Care, and Diagnostics</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_08_appointments.png" alt="Figure 5.8: Appointments and Walk-In Serial Booking Desk" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.8:</span> Appointments and Walk-In Serial Booking Desk
+        </figcaption>
+        <p class="fig-desc">Front-desk receptionists issue scheduled or walk-in doctor serials for both existing and new patients, collect consultation fees, print thermal POS token slips, and monitor today’s issued queue. Appointments follow a strict 8-state lifecycle with triage support and automatic slot release on cancellation or no-show.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_09_consultations.png" alt="Figure 5.9: Clinical Consultations and Doctor Room Workflow" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.9:</span> Clinical Consultations and Doctor Room Workflow
+        </figcaption>
+        <p class="fig-desc">Doctors review queued patients and document chief complaints, vitals, clinical examination notes, and diagnoses directly against active appointments. Clinicians can transition appointment states seamlessly and proceed to prescribing or scheduling follow-up care.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_10_medicines.png" alt="Figure 5.10: Medicine Catalog and Unit/Pack Pricing" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.10:</span> Medicine Catalog and Unit/Pack Pricing
+        </figcaption>
+        <p class="fig-desc">The pharmacy medicine catalog maintains generic and brand medicine entries along with MRP prices, pack sizes, and per-piece pricing. This structured catalog standardizes doctor prescription entries and powers accurate single-piece or full-box POS sales.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_11_prescriptions.png" alt="Figure 5.11: Digital Prescriptions and Branded A4 PDF Issuance" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.11:</span> Digital Prescriptions and Branded A4 PDF Issuance
+        </figcaption>
+        <p class="fig-desc">Doctors issue structured multi-medication prescriptions linked to consultations and daily dosage schedules. Each prescription can be exported as a branded A4 PDF containing clinic details, doctor credentials, medication instructions, follow-up dates, and a scannable verification QR code.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_12_patient_reports.png" alt="Figure 5.12: Patient Diagnostic and Laboratory Reports" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.12:</span> Patient Diagnostic and Laboratory Reports
+        </figcaption>
+        <p class="fig-desc">Laboratory staff upload, categorize, and attach diagnostic test reports directly to patient records using Spatie Media Library. Authorized doctors and patients can securely review and download reports at any stage of treatment.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.5 Inpatient Wards, Rooms, Beds, and Admissions</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_13_rooms.png" alt="Figure 5.13: Inpatient Rooms, Beds, and Ward Inventory" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.13:</span> Inpatient Rooms, Beds, and Ward Inventory
+        </figcaption>
+        <p class="fig-desc">Facility managers configure room types (general ward, semi-private, private cabin), physical rooms, individual beds, and maintenance blocks. Live occupancy indicators show which rooms and beds are available, occupied, or reserved.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_14_room_bookings.png" alt="Figure 5.14: Inpatient Room Bookings and Admission Tracking" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.14:</span> Inpatient Room Bookings and Admission Tracking
+        </figcaption>
+        <p class="fig-desc">This module tracks the complete inpatient admission lifecycle from room reservation and patient check-in to daily inpatient medication logs, ward service charges, and formal discharge. Daily room rates and ancillary charges integrate directly with clinic billing.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.6 Billing, POS Checkout, Payments, and Reminders</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_15_bills.png" alt="Figure 5.15: Billing Point-of-Sale (POS) and Invoice Management" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.15:</span> Billing Point-of-Sale (POS) and Invoice Management
+        </figcaption>
+        <p class="fig-desc">Cashiers build itemized bills combining medicines (single piece or full box) and diagnostic or clinical services directly on the POS desk. The interface supports discounts, split multi-method payment collection, due-bill issuance, and thermal or A4 invoice printing.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_16_payments.png" alt="Figure 5.16: Payments, Refunds, and Financial Transaction Ledger" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.16:</span> Payments, Refunds, and Financial Transaction Ledger
+        </figcaption>
+        <p class="fig-desc">Finance staff record and audit all incoming payments across supported payment methods (cash, card, mobile banking) alongside partial or full refunds. Real-time reconciliation automatically updates each linked invoice status between issued, partial, and paid.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_17_reminders.png" alt="Figure 5.17: Automated Patient Reminders and SMS Dispatch Console" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.17:</span> Automated Patient Reminders and SMS Dispatch Console
+        </figcaption>
+        <p class="fig-desc">This console orchestrates automated SMS reminders for upcoming appointment visits, scheduled follow-ups, and patient medication timings. A scheduled background runner processes due reminders every five minutes while logging every delivery attempt for traceability.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.7 QR Verification, AI Assistant, and Patient Engagement</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_18_qr_codes.png" alt="Figure 5.18: Cryptographic QR Code Issuance and Revocation Console" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.18:</span> Cryptographic QR Code Issuance and Revocation Console
+        </figcaption>
+        <p class="fig-desc">Staff issue and manage verification QR codes bound to patients and digital prescriptions using SHA-256 hashed 40-character tokens. Administrators can monitor expiration dates, revoke compromised codes, and support public scan verification without login.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_19_patient_assistant.png" alt="Figure 5.19: Dual-Mode Clinic System and Patient AI Assistant" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.19:</span> Dual-Mode Clinic System and Patient AI Assistant
+        </figcaption>
+        <p class="fig-desc">Powered by the Laravel AI SDK and Groq LLM, the assistant adapts automatically by role: Admin Mode answers live operational queries across doctors, rooms, appointments, and billing with exact navigation paths, while Patient Mode provides privacy-safe, non-diagnostic clinic info and personal medication timings.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_20_feedback.png" alt="Figure 5.20: Patient Feedback, Doctor Reviews, and Service Quality Tracking" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.20:</span> Patient Feedback, Doctor Reviews, and Service Quality Tracking
+        </figcaption>
+        <p class="fig-desc">Patients submit structured feedback on clinic services, rate doctors, and log complaints for administrative review. Staff can mark feedback as reviewed and track issue resolution to continuously improve patient satisfaction.</p>
+      </figure>
+    </section>
+
+    <section class="impl-section">
+      <h2>5.8 Security, RBAC, Audit Trail, and Clinic Settings</h2>
+      
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_21_roles.png" alt="Figure 5.21: Role-Based Access Control (RBAC) and Permission Matrix" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.21:</span> Role-Based Access Control (RBAC) and Permission Matrix
+        </figcaption>
+        <p class="fig-desc">Super Admins govern system security through five core roles (Super Admin, Admin, Doctor, Patient, and Member) mapped to 140 granular permissions across 33 modules. Every backend route and UI action is enforced through dedicated Laravel Authorization Policies.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_22_audit_logs.png" alt="Figure 5.22: System Audit Trail and Correlated Activity Logs" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.22:</span> System Audit Trail and Correlated Activity Logs
+        </figcaption>
+        <p class="fig-desc">Built on Spatie Activity Log, the audit trail captures authentication, RBAC, configuration, and clinical domain events with correlation IDs and automatic secret redaction. Administrators can filter by channel, event, or timeframe, prune expired entries, or export logs asynchronously.</p>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="img-frame">
+          <img src="file:///var/www/html/LabClinic/report_output/screenshots/fig_5_23_clinic_settings.png" alt="Figure 5.23: Clinic Profile and System Administration Settings" />
+        </div>
+        <figcaption>
+          <span class="fig-label">Figure 5.23:</span> Clinic Profile and System Administration Settings
+        </figcaption>
+        <p class="fig-desc">The administration settings panel centralizes clinic profile details (name, address, emergency and ambulance contacts, GPS coordinates, and prescription headers) alongside global settings for mail, S3/R2 storage, automated backups, audit retention, appearance, and developer diagnostics.</p>
+      </figure>
+    </section>
+</body>
+</html>

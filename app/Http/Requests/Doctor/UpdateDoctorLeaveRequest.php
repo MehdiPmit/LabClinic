@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Requests\Doctor;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateDoctorLeaveRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'doctor_id' => 'required|integer|exists:doctors,id',
+            'starts_at' => 'required|date',
+            'ends_at' => 'required|date|after:starts_at',
+            'reason' => 'nullable|string',
+        ];
+    }
+}

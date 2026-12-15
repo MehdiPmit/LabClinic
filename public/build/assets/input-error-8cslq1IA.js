@@ -1,0 +1,1 @@
+import{d as e,r as t}from"./use-translation-BZX7Zjns.js";var n=e();function r({message:e,className:r=``,...i}){return e?(0,n.jsx)(`p`,{...i,className:t(`text-sm text-destructive`,r),children:e}):null}export{r as t};
