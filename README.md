@@ -108,10 +108,6 @@ index 0000000..0000000 100644
 +### Installation
  
  ```sh
--git clone https://github.com/AHS12/laravel-react-inertia-starter-kit.git
--cd laravel-react-inertia-starter-kit
--composer setup     # deps, .env, key, drivers, migrate + seed, assets
--composer run dev   # server + queue worker + Vite
 +git clone https://github.com/MehdiPmit/LabClinic.git
 +cd LabClinic
 +cp .env.example .env
